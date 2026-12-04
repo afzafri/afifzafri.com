@@ -1676,3 +1676,43 @@ textarea {
     margin-left: 0;
   }
 }
+
+/* ==========================================================================
+   Faint grid behind the hero, fading out from the centre.
+   ========================================================================== */
+:root {
+  --grid-line: rgba(0, 0, 0, 0.08);
+  --grid-cell: 80px;
+  --grid-frame: min(var(--max-width-container), calc(100% - 2rem));
+}
+
+[data-theme="dark"] {
+  --grid-line: rgba(255, 255, 255, 0.07);
+}
+
+.hero-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: var(--grid-frame);
+  transform: translateX(-50%);
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --grid-cell: 56px;
+  }
+}
