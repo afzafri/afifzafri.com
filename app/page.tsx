@@ -14,7 +14,7 @@ import { experiences } from '@/lib/experience-data';
 import { Element, Link } from 'react-scroll';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ExternalLink, Github } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Masonry from 'react-masonry-css';
 
 // Enhanced section reveal animation variants
@@ -65,6 +65,55 @@ export default function Home() {
     768: 1
   };
 
+  // Hero grid glow: the glow trails the pointer, easing a little closer each
+  // frame instead of sticking to it, so it drifts and settles.
+  const heroGridRef = useRef<HTMLDivElement>(null);
+  const glowTarget = useRef({ x: 0, y: 0 });
+  const glowPos = useRef({ x: 0, y: 0 });
+  const glowFrame = useRef<number | null>(null);
+
+  const stepGlow = () => {
+    const grid = heroGridRef.current;
+    if (!grid) return;
+    const pos = glowPos.current;
+    const target = glowTarget.current;
+    pos.x += (target.x - pos.x) * 0.06;
+    pos.y += (target.y - pos.y) * 0.06;
+    grid.style.setProperty('--mx', `${pos.x}px`);
+    grid.style.setProperty('--my', `${pos.y}px`);
+    if (Math.abs(target.x - pos.x) > 0.5 || Math.abs(target.y - pos.y) > 0.5) {
+      glowFrame.current = requestAnimationFrame(stepGlow);
+    } else {
+      glowFrame.current = null;
+    }
+  };
+
+  const pointInHeroGrid = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = heroGridRef.current!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  };
+
+  const handleHeroMouseEnter = (e: React.MouseEvent<HTMLElement>) => {
+    if (!heroGridRef.current) return;
+    // Start the glow where the pointer came in, while it is still faded out.
+    glowPos.current = pointInHeroGrid(e);
+    glowTarget.current = { ...glowPos.current };
+    heroGridRef.current.style.setProperty('--mx', `${glowPos.current.x}px`);
+    heroGridRef.current.style.setProperty('--my', `${glowPos.current.y}px`);
+  };
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!heroGridRef.current) return;
+    glowTarget.current = pointInHeroGrid(e);
+    if (glowFrame.current === null) {
+      glowFrame.current = requestAnimationFrame(stepGlow);
+    }
+  };
+
+  useEffect(() => () => {
+    if (glowFrame.current !== null) cancelAnimationFrame(glowFrame.current);
+  }, []);
+
   return (
     <main id="main-content">
       <FloatingSidebar />
@@ -72,7 +121,14 @@ export default function Home() {
 
       {/* Hero Section */}
       <Element name="hero">
-        <section className="hero-section">
+        <section
+          className="hero-section"
+          onMouseEnter={handleHeroMouseEnter}
+          onMouseMove={handleHeroMouseMove}
+        >
+          <div className="hero-grid" ref={heroGridRef} aria-hidden="true">
+            <div className="hero-grid-lit" />
+          </div>
           <motion.div 
             className="hero-content"
             style={{

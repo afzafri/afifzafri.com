@@ -1682,12 +1682,16 @@ textarea {
    ========================================================================== */
 :root {
   --grid-line: rgba(0, 0, 0, 0.08);
+  --grid-glow: rgba(37, 99, 235, 0.06);
+  --grid-lit: rgba(37, 99, 235, 0.45);
   --grid-cell: 80px;
   --grid-frame: min(var(--max-width-container), calc(100% - 2rem));
 }
 
 [data-theme="dark"] {
   --grid-line: rgba(255, 255, 255, 0.07);
+  --grid-glow: rgba(59, 130, 246, 0.1);
+  --grid-lit: rgba(96, 165, 250, 0.4);
 }
 
 .hero-section {
@@ -1695,20 +1699,62 @@ textarea {
   isolation: isolate;
 }
 
-.hero-section::before {
-  content: '';
+.hero-grid {
   position: absolute;
   inset: 0 auto 0 50%;
   width: var(--grid-frame);
   transform: translateX(-50%);
   z-index: -1;
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+
+/* Blue glow that follows the pointer, painted under the grid lines */
+.hero-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    var(--grid-glow),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.hero-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: var(--grid-cell) var(--grid-cell);
-  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
-  mask-image: radial-gradient(ellipse 60% 55% at 50% 50%, #000 20%, transparent 75%);
-  pointer-events: none;
+}
+
+/* Blue copy of the lines, revealed only in a soft circle around the glow,
+   so the grid itself lights up near the pointer */
+.hero-grid-lit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image:
+    linear-gradient(to right, var(--grid-lit) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-lit) 1px, transparent 1px);
+  background-size: var(--grid-cell) var(--grid-cell);
+  -webkit-mask-image: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 100%);
+  mask-image: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+@media (hover: hover) {
+  .hero-section:hover .hero-grid::before,
+  .hero-section:hover .hero-grid-lit {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 768px) {
