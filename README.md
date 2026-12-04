@@ -1,2 +1,3 @@
 # afifzafri.com
-Personal Website
+
+My personal website, live at **[afifzafri.com](https://afifzafri.com)**.
